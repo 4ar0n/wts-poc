@@ -1,0 +1,6 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "deploy": {
+    "startCommand": "gunicorn --chdir . chatbot_backend.wsgi:application --bind 0.0.0.0:$PORT"
+  }
+}
