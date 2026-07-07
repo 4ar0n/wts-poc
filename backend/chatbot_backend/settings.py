@@ -160,9 +160,19 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
-DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
-DEEPSEEK_INPUT_COST_PER_MILLION = os.environ.get("DEEPSEEK_INPUT_COST_PER_MILLION")
-DEEPSEEK_OUTPUT_COST_PER_MILLION = os.environ.get("DEEPSEEK_OUTPUT_COST_PER_MILLION")
+LLM_API_BASE_URL = os.environ.get(
+    "LLM_API_BASE_URL",
+    "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+)
+LLM_MODEL = os.environ.get("LLM_MODEL") or os.environ.get(
+    "DEEPSEEK_MODEL", "deepseek-v4-flash"
+)
+LLM_INPUT_COST_PER_MILLION = os.environ.get(
+    "LLM_INPUT_COST_PER_MILLION"
+) or os.environ.get("DEEPSEEK_INPUT_COST_PER_MILLION")
+LLM_OUTPUT_COST_PER_MILLION = os.environ.get(
+    "LLM_OUTPUT_COST_PER_MILLION"
+) or os.environ.get("DEEPSEEK_OUTPUT_COST_PER_MILLION")
 
 ACCURACY_ALERT_EMAIL_ENABLED = (
     os.environ.get("ACCURACY_ALERT_EMAIL_ENABLED", "false").lower() == "true"

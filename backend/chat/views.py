@@ -610,11 +610,11 @@ def chat(request):
             conversation=conversation,
             user_message=user_message,
             status=AuditEvent.Status.ERROR,
-            error_message="DeepSeek API request failed.",
+            error_message="LLM API request failed.",
             latency_ms=int((time.monotonic() - started_at) * 1000),
         )
         return JsonResponse(
-            {"error": "DeepSeek API request failed. Please try again."},
+            {"error": "LLM API request failed. Please try again."},
             status=502,
         )
     except (KeyError, IndexError, TypeError):

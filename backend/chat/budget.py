@@ -15,8 +15,8 @@ def _usage_int(usage: dict[str, Any], key: str) -> int:
 
 
 def estimate_cost_usd(usage: dict[str, Any]) -> Decimal | None:
-    input_per_million = getattr(settings, "DEEPSEEK_INPUT_COST_PER_MILLION", None)
-    output_per_million = getattr(settings, "DEEPSEEK_OUTPUT_COST_PER_MILLION", None)
+    input_per_million = getattr(settings, "LLM_INPUT_COST_PER_MILLION", None)
+    output_per_million = getattr(settings, "LLM_OUTPUT_COST_PER_MILLION", None)
     if input_per_million is None or output_per_million is None:
         return None
 

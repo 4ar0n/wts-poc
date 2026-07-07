@@ -6,8 +6,10 @@ import requests
 from django.conf import settings
 
 
-DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions"
-DEFAULT_DEEPSEEK_MODEL = "deepseek-chat"
+DEFAULT_LLM_API_BASE_URL = (
+    "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+)
+DEFAULT_LLM_MODEL = "deepseek-v4-flash"
 
 
 @dataclass(frozen=True)
@@ -18,6 +20,23 @@ class DeepSeekResult:
     raw_response: dict[str, Any]
 
 
+def _chat_completions_url() -> str:
+    base = getattr(
+        settings,
+        "LLM_API_BASE_URL",
+        DEFAULT_LLM_API_BASE_URL,
+    ).rstrip("/")
+    return f"{base}/chat/completions"
+
+
+def _api_key() -> str:
+    return (
+        os.environ.get("LLM_API_KEY")
+        or os.environ.get("DEEPSEEK_API_KEY")
+        or ""
+    )
+
+
 def chat_completion(
     *,
     messages: list[dict[str, str]],
@@ -26,14 +45,14 @@ def chat_completion(
     timeout: int = 30,
     response_format: dict[str, str] | None = None,
 ) -> DeepSeekResult:
-    api_key = os.environ.get("DEEPSEEK_API_KEY")
+    api_key = _api_key()
     if not api_key:
-        raise RuntimeError("DEEPSEEK_API_KEY is not configured.")
+        raise RuntimeError("LLM_API_KEY is not configured.")
 
     selected_model = model or getattr(
         settings,
-        "DEEPSEEK_MODEL",
-        DEFAULT_DEEPSEEK_MODEL,
+        "LLM_MODEL",
+        DEFAULT_LLM_MODEL,
     )
     payload: dict[str, Any] = {
         "model": selected_model,
@@ -44,7 +63,7 @@ def chat_completion(
         payload["response_format"] = response_format
 
     response = requests.post(
-        DEEPSEEK_API_URL,
+        _chat_completions_url(),
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
