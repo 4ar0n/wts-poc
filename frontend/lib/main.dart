@@ -10,7 +10,7 @@ void main() {
 
 const String _apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://localhost:8000/api',
+  defaultValue: 'http://localhost:9000/api',
 );
 
 const Color chocolateBrown = Color(0xFF4A2C1A);

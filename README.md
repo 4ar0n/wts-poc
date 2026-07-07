@@ -15,7 +15,7 @@ cd "C:\dev\wts-poc"
 ```
 
 The script installs backend dependencies, applies database migrations, starts Django on
-port `8000`, and launches Flutter in Chrome.
+port `9000`, and launches Flutter in Chrome.
 
 ## Environment Variables
 
@@ -60,7 +60,7 @@ Django requires `DATABASE_URL`; the app will not start without Supabase/Postgres
 The chat API is available at:
 
 ```text
-POST http://localhost:8000/api/chat/
+POST http://localhost:9000/api/chat/
 ```
 
 Example body:
