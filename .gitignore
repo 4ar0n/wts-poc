@@ -1,4 +1,6 @@
 .DS_Store
+.env
+credentials/*.json
 
 # Python
 __pycache__/

@@ -32,6 +32,16 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() == "true"
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver", ".railway.app"]
 
+DEV_HOST = os.environ.get("DEV_HOST")
+if DEV_HOST:
+    ALLOWED_HOSTS.append(DEV_HOST)
+
+EXTRA_ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "")
+if EXTRA_ALLOWED_HOSTS:
+    ALLOWED_HOSTS.extend(
+        host.strip() for host in EXTRA_ALLOWED_HOSTS.split(",") if host.strip()
+    )
+
 RAILWAY_PUBLIC_DOMAIN = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
 if RAILWAY_PUBLIC_DOMAIN:
     ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
@@ -73,6 +83,14 @@ CSRF_TRUSTED_ORIGINS = ["https://*.railway.app"]
 
 def database_from_url(database_url):
     parsed = urlparse(database_url)
+    sslmode = os.environ.get("DB_SSLMODE")
+    if not sslmode:
+        sslmode = "disable" if parsed.hostname in {
+            "cloud-sql-proxy",
+            "localhost",
+            "127.0.0.1",
+            os.environ.get("DEV_HOST", ""),
+        } else "require"
     return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": parsed.path.lstrip("/"),
@@ -80,15 +98,49 @@ def database_from_url(database_url):
         "PASSWORD": parsed.password,
         "HOST": parsed.hostname,
         "PORT": parsed.port or 5432,
-        "OPTIONS": {"sslmode": "require"},
+        "OPTIONS": {"sslmode": sslmode},
     }
 
 
-DATABASE_URL = os.environ.get("DATABASE_URL")
-if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL is required. Use the Supabase session pooler URL.")
+def database_from_env():
+    engine = os.environ.get("DB_ENGINE", "django.db.backends.postgresql")
+    config = {
+        "ENGINE": engine,
+        "NAME": os.environ["DB_NAME"],
+        "USER": os.environ["DB_USER"],
+        "PASSWORD": os.environ["DB_PASSWORD"],
+        "HOST": os.environ["DB_HOST"],
+        "PORT": os.environ.get("DB_PORT", "5432"),
+    }
+    if "postgresql" in engine:
+        config["OPTIONS"] = {
+            "sslmode": os.environ.get("DB_SSLMODE", "disable"),
+        }
+    elif "mysql" in engine:
+        config["OPTIONS"] = {
+            "charset": "utf8mb4",
+            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+        }
+    return config
 
-DATABASES = {"default": database_from_url(DATABASE_URL)}
+
+def build_databases():
+    database_url = os.environ.get("DATABASE_URL")
+    if database_url:
+        return {"default": database_from_url(database_url)}
+
+    required = ("DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD")
+    missing = [key for key in required if not os.environ.get(key)]
+    if missing:
+        raise RuntimeError(
+            "DATABASE_URL or Cloud SQL DB settings are required. "
+            f"Missing: {', '.join(missing)}"
+        )
+
+    return {"default": database_from_env()}
+
+
+DATABASES = build_databases()
 
 
 # Internationalization
