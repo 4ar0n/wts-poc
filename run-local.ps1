@@ -133,7 +133,7 @@ Invoke-Checked "Checking backend configuration..." {
     & $venvPython (Join-Path $backendDir "manage.py") check
 }
 
-Write-Host "Starting Django backend on http://localhost:8000 ..."
+Write-Host "Starting Django backend on http://localhost:9000 ..."
 if (Test-Path $backendOutLog) {
     Remove-Item $backendOutLog
 }
@@ -141,7 +141,7 @@ if (Test-Path $backendErrLog) {
     Remove-Item $backendErrLog
 }
 $backendProcess = Start-Process -FilePath $venvPython `
-    -ArgumentList @("manage.py", "runserver", "8000") `
+    -ArgumentList @("manage.py", "runserver", "9000") `
     -WorkingDirectory $backendDir `
     -RedirectStandardOutput $backendOutLog `
     -RedirectStandardError $backendErrLog `
@@ -160,7 +160,7 @@ try {
         flutter pub get
     }
     Invoke-Checked "Launching Flutter web in Chrome..." {
-        flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000/api
+        flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:9000/api
     }
 }
 finally {
